@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite this research draft by its title and author."
+title: "Lean proof and finite checks for the uniform alphabet threshold in wide-gap frequency hopping"
+type: software
+authors:
+  - name: "dIHlHIb"
+version: "0.3.0"
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "A uniform alphabet threshold for optimal wide-gap frequency hopping"
+  authors:
+    - name: "dIHlHIb"
+  year: 2026
+  status: in-preparation

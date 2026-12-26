@@ -1,0 +1,120 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{amsmath,amssymb,geometry}
+\geometry{margin=1in}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\supp}{\operatorname{supp}}
+\begin{document}
+\raggedright
+{\sffamily\bfseries\LARGE A uniform alphabet threshold for optimal wide-gap frequency hopping\par}
+\medskip dIHlHIb \quad 26 December 2026\par
+\section*{1. Prior work and result}
+Zhang and Cao [1, Conjecture 4.1, p. 11] propose an upper bound on the minimum gap of optimal uniform wide-gap frequency hopping sequences. We prove the odd-alphabet branch for all sufficiently large alphabets, with a threshold independent of multiplicity.\par
+Let $d\ge2$ and $k\ge3$ be integers and put $s=2d+1$. Each frequency $0,1,\ldots,s-1$ occurs exactly $k$ times in a period of $n=ks$ symbols. Indices are cyclic. Define\par
+\[H(u) = |\{0\le i<n:x_{i+u}=x_i\}|, \quad e = \min_i |x_{i+1}-x_i| - 1.\]
+We assume $H(u)\le k$ at each shift $1\le u<n$. The sum over these shifts is $n(k-1)$, counting ordered pairs of equal symbols at different positions. The average exceeds $k-1$, so the peak is exactly $k$. This also rules out a shorter period. The distance is ordinary absolute difference, including the step back to the start. For $e>0$ these are precisely the optimal uniform wide-gap sequences of [1, p. 2].\par
+The middle symbol gives $e\le d-1$ [2, Proposition 1]. The conjecture asks for $e\le d-2$ in this range. Theorem 1.2 of [1] gives this for $k=3$ and for $k\ge4$ with $s\ge k(k-1)+1$. Page 11 also reports exhaustive search for $k=4,5$ and odd $7\le s\le k(k-1)-1$.\par
+\smallskip\textbf{Theorem 1}\par
+Under the assumptions above, if $e=d-1$, then both\par
+\[2(k-2)s \le 3k^2-2k \quad \mathrm{and} \quad s < 262144.\]
+Thus $e\le d-2$ if $2(k-2)s>3k^2-2k$ or $s\ge262144$. For $k=10$ the first test suffices at every odd $s\ge19$, compared with 91 in [1, Theorem 1.2]. The second test works even for arbitrarily large $k$ relative to $s$. For example, when $k=s\ge262145$, only the constant cutoff applies.\par
+\smallskip\textbf{Outline}\par
+Expand the jumps to unit steps. Changes of direction force matches at short even lags, limiting the number of arcs. Matches near lag $s$ then force most arcs to be close to one circuit. These arcs in turn produce too many matches near lag $2s$. Both comparisons use the original time scale.\par
+Theorem 1 is also proved in Lean 4, by a second and shorter argument that never leaves the original time scale. Section 8 gives that argument. Sections 2 to 7 are on paper only, except that Lean also proves the insertion budget and the short bound of Section 2.\par
+{\small Proofs, programs and text were produced with heavy use of AI systems. Three AI reviews re-derived the proof of Sections 2 to 7. The second one wrote Section 8 and the Lean files. The third one read both. No human expert or journal has reviewed this work.\par}
+\section*{2. Expanding the jumps}
+Assume $e=d-1$, so every step has size at least $d$. Label frequency $a$ by $2a$ modulo $s$, a bijection since $s$ is odd. An upward jump of size $d+r$ has signed displacement $2r-1$ in an integer lift, since $2(d+r)=s+2r-1$. For a downward jump negate this displacement. Replace each jump by unit steps in the direction given by its displacement. Thus even an upward step of size $d$ moves one unit in the negative direction. All lengths are odd. We may extend periodically in time, with a possible additive multiple of $s$ in height each period.\par
+Call a jump with $r\ge2$ a chord. Let $q$ count chord occurrences. Each inserts $2(r-1)$ new vertices. With $z$ the total inserted, the expanded period is $N=n+z$ and\par
+\[2q \le z \le H(2) \le k.\]
+\smallskip\textbf{Why the insertion budget holds}\par
+This is the argument of [1, Lemma 2.1, pp. 4--5], with $z=2T$ in their notation. In order of increasing labels, the original frequencies form the cycle\par
+\[0,\ d+1,\ 1,\ d+2,\ \ldots,\ d-1,\ 2d,\ d,\ 0.\]
+Each vertex has degree $2k$ in the transition multigraph. Begin with $k$ copies of the cycle. For each chord from $a$ to $a+d+r$ in increasing frequency order add the chord and adjust its forward path of $2r-1$ basic edges by alternating multiplicities $-1,+1,\ldots,-1$. This preserves every degree, since interior changes cancel and the chord restores both endpoint degrees. This calculation uses signed counts. To see that the final counts equal the actual ones, subtract the two solutions with the same chord counts. The two basic differences at each vertex sum to zero. They alternate in sign around an odd cycle, so all are zero.\par
+The positive adjustments occur only on edges $\{j,j+d\}$ with $1\le j<d$. A chord contributes once for each $a<j<a+r$. These edges are disjoint and never receive a negative adjustment. An edge with multiplicity $k+c$ forces at least $c$ visits at each endpoint whose predecessor and successor both equal the other endpoint. This follows by distributing $k+c$ incidences among $k$ visits. Therefore $H(2)\ge 2\sum c=z$.\par
+\smallskip\textbf{A short bound}\par
+Apply the repeated-path observation of [1, Lemma 2.3] to windows in time. Among $n$ cyclic windows of $k$ original steps, at most $kq$ meet a chord. At most $(k-1)H(2)$ have an internal two-step return, since a given return can start in any of $k-1$ slots. Each other window is a straight unit walk, determined by its initial label and one of two directions. No two such windows can agree since that would give $k+1$ matches at the nonzero lag between their starts, with distinct indices since $k<n$. Thus $ks\le 2s+kq+(k-1)k$, proving the first bound.\par
+\section*{3. Counting changes of direction}
+Assume for contradiction that $s\ge 262144=512^2$. Put $h=36$. A turn is a change of sign of successive unit steps, including across the period boundary. There are at most $H(2)+2q\le2k$ turns. Indeed turns between two original unit jumps are two-step returns, and each chord can have turns only at its ends.\par
+Partition the cyclic walk into maximal constant-direction runs. With no turns take one run of length $N$. Call a run long if it has at least $2h+1$ steps. At least one is long since $N>4hk$ and there are at most $2k$ runs.\par
+Assign each short run the direction of the preceding long run, looking cyclically past other short runs. Merge runs with the same assigned direction into arcs. Let $m$ be the number of arcs, taking $m=1$ if the assigned direction never changes. Cut the period at an arc boundary, or anywhere for one arc. Let $B$ count all steps against the assigned direction.\par
+\smallskip\textbf{Lemma 2}\par
+\[B \le 72k, \quad m \le (37/36)k.\]
+If $m>1$, then $B\le36(2k-m)$.\par
+Proof. With turns present, a gap of $g$ short runs between consecutive long runs has alternating signs starting with the wrong sign when $g>0$. The number of wrong runs is $(g+1)/2$ for odd $g$, when the bracketing signs agree, and $g/2$ otherwise. Thus twice the number of wrong runs equals the total run count minus the number of switches between long-run signs. Each wrong run has at most $2h$ steps. There are at most $2k$ runs and the switch count is $m$ for $m>1$ and zero for $m=1$. The claims about $B$ follow, including the no-turn case where $B=0$.\par
+For each switch, on the interval from the start of the first long run through the end of the next, take a maximum of the lifted height for a plus-to-minus switch and a minimum for the reverse. The extremum lies between the end of the first run and the start of the second, inclusively. Consecutive centers are separated by at least one long run, also across the cut by translating the lift by its period displacement. Thus closed windows of radius $h$ are disjoint even modulo $N$. Each stays in the interval used to choose its extremum.\par
+The $2h+1$ vertices of a window occupy at most $h+1$ heights, all within $h$ on one side of the extremum. Deleting $v$ inserted vertices leaves at least $h-v$ pairs of original visits at equal height, since a height visited $c>0$ times gives at least $c-1$ pairs. The forward lags are even in expanded time and hence even in original time, since every jump was expanded to odd length. They lie between 2 and $2h<n$. Distinct pairs use distinct combinations of start and lag. For $m>1$, each inserted vertex lies in at most one window. The $h$ even lags each hold at most $k$ pairs. Thus $mh-z\le hk$. The bound for $m=1$ holds directly.\par
+\section*{4. First visits and the lag budget}
+For arc $i$ let $l_i$ be its expanded length in steps and $b_i$ its number of wrong steps. Count inserted vertices $z_i$ in the half-open interval from its start up to but excluding its end. Define progress in the assigned direction by\par
+\[a_i=l_i-2b_i, \quad \sum_i a_i=n+z-2B.\]
+In coordinates starting at zero and oriented along the assigned direction, take the first visit to each integer $0\le p<a_i$. There are no such visits selected if $a_i\le0$. Otherwise unit steps force these visits in increasing order before the end. Their relative times are\par
+\[t_i(p)=p+u_i(p), \quad 0\le u_i(p)\le 2b_i.\]
+The delay is twice the number of wrong steps before the visit, so it is nondecreasing.\par
+\smallskip\textbf{Returning to original time}\par
+For original vertices at expanded times $t<t'<t+N$ the forward lag equals $t'-t$ minus the number of insertions in $[t,t')$. Indeed this counts the original vertices in that interval. It includes the start and omits the end, hence lies in $[1,n-1]$ even across the cut. Each intervening jump contributes an even number of insertions.\par
+\smallskip\textbf{Lag capacity}\par
+Any collection of distinct ordered pairs of equal original symbols at distinct positions uses each forward lag $1,\ldots,n-1$ at most $k$ times. Relative to an integer target lag, $v$ pairs strictly on one side have total absolute deviation at least $v^2/(2k)$. Indeed the $j$th smallest deviation is at least $j/k$, since at most $k$ pairs have any given deviation on that side. Thus for $P$ pairs of total absolute deviation $A$,\par
+\[((P-k)_+)^2 \le 4kA, \quad y_+=\max(y,0).\]
+There are at most $k$ exact matches. For side counts $v,w$ use $(v+w)^2\le2(v^2+w^2)$.\par
+\smallskip\textbf{Within one arc}\par
+Put $E=\sum_i(a_i-s)_+$. Match level $p$ to $p+s$ whenever both first visits were selected in the arc. These $E$ pairs have equal labels modulo $s$. At most $2z$ are lost to inserted endpoints, since a vertex is used at most once at either end. The remaining pairs are distinct, with positive elapsed times less than one original period.\par
+Each signed deviation from lag $s$ is the delay increment minus the number of intervening insertions. Positive deviations sum to at most $2Bs$. For each residue of $p$ modulo $s$ in arc $i$, delay increments telescope to at most $2b_i$. Omitting terms only decreases this sum. The time intervals for that residue are disjoint when taken half-open, so negative deviations in magnitude sum to at most $z_i$. Sum over residues and arcs for a bound of $zs$ on this side. The one-sided capacities therefore give\par
+\[E \le 2z+k+2( kBs )^{1/2} + (2kzs)^{1/2}.\]
+\section*{5. Most arcs are close to one circuit}
+Use $B\le72k$ and $z\le k$ in the last estimate. Dividing by $n$ and using $s\ge512^2$ gives\par
+\[E/n \le 3/s + (2(72)^{1/2}+2^{1/2})/512 < 37/1000.\]
+Since $\sum_i a_i\le ms+E$, we obtain $m/k\ge1-2B/n-E/n>0.95$. In particular $m\ge3$ as $k\ge3$. Now Lemma 2 gives $B\le36(2k-m)<37.8k\le38k$. Using 38 in place of 72 gives $E/n<27/1000$.\par
+Write $D=\sum_i |a_i-s|$. The total progress identity and Lemma 2 yield\par
+\[D = 2E+(m-k)s-z+2B, \quad D/n < 54/1000+1/36+76/s < 83/1000.\]
+\section*{6. Comparing like directions}
+Read three successive arcs $i,i+1,i+2$ cyclically in the periodic lift. The first and third have equal assigned direction. The second is opposite, also over the cut, since the cyclic signs alternate and $m>1$ is even. Match first visits at levels\par
+\[p \quad \mathrm{and} \quad p-a_i+a_{i+1}\]
+in the first and third arcs respectively. In the orientation of the first arc the third starts at $a_i-a_{i+1}$. Thus the heights agree, using the translated next period when necessary. Define $f_i=(s-a_i)_+$ and $e_i=(a_i-s)_+$. Writing $a,b,c$ for the respective values of progress, we need $0\le p<a$ and $a-b\le p<a-b+c$. The count is\par
+\[(\min(a,a-b+c)-\max(0,a-b))_+ = (\min(a,b)-(b-c)_+)_+.\]
+It vanishes if any progress is nonpositive. It is at least $s-f_i-f_{i+1}-f_{i+2}-e_{i+1}$, since $\min(a,b)$ is at least $s-f_i-f_{i+1}$ and the loss is at most $e_{i+1}+f_{i+2}$.\par
+Keep the first $s$ pairs in increasing $p$, or all if fewer. The lower bound is at most $s$ so still holds. Drop those with an inserted endpoint. The half-open arcs are disjoint modulo $N$. Each start determines its arc and level, and each end does likewise since the level shift is injective. Thus at most $2z$ pairs are deleted in total. The three arcs are distinct, so elapsed time is in $(0,N)$ and both original endpoints have a forward lag in $(0,n)$. Each deficit occurs in three triples and each excess in one. Using\par
+\[D=E+\sum_i f_i, \quad ms=n+z-2B-E+\sum_i f_i,\]
+the surviving count $P$ satisfies\par
+\[P \ge ms-3\sum_i f_i-E-2z = n-2B-z-2D.\]
+\section*{7. The contradiction at twice the alphabet size}
+For one of the pairs put $q'=p-a_i+a_{i+1}$. Its expanded elapsed time is\par
+\[l_i+l_{i+1}+q'+u_{i+2}(q')-p-u_i(p)\]
+\[=2a_{i+1}+2b_i+2b_{i+1}+u_{i+2}(q')-u_i(p).\]
+Consequently it differs from $2a_{i+1}$ by an additive term in $[0,2(b_i+b_{i+1}+b_{i+2})]$. Returning to original time removes at most $z_i+z_{i+1}+z_{i+2}$. The absolute deviation from $2s$ is therefore at most\par
+\[2|a_{i+1}-s| + 2(b_i+b_{i+1}+b_{i+2})+z_i+z_{i+1}+z_{i+2}.\]
+There are at most $s$ retained pairs per triple. Each arc appears once in the middle and three times in all. Summing around the period bounds the total deviation by $s(2D+6B+3z)$. By Section 4,\par
+\[((P-k)_+)^2 \le 4ks(2D+6B+3z).\]
+Since $B\le38k$, $z\le k$ and $D/n<83/1000$, the lower and upper estimates give\par
+\[P/n \ge 1-77/s-166/1000 > 833/1000,\]
+\[P/n \le 1/s+2(166/1000+231/s)^{1/2} < 819/1000.\]
+This is impossible, proving Theorem 1.\par
+\smallskip\textbf{A boundary example}\par
+For $s=11$, concatenate three lists of residues $ai$ modulo 11, in order $0\le i<11$, with $a=4,5,6$ respectively [2, Theorem 1]. Here $k=3$, the peak is 3 and the minimum step is 4. The linear test applies and the gap is exactly $d-2=3$. The checker evaluates every shift.\par
+\section*{8. A second proof, checked in Lean}
+This argument is independent of Sections 3 to 7. It reaches the same cutoff because it was written to prove the same statement. The files are in the directory lean. The statement is extremal\_bounds in Main.lean, for all $d\ge2$, $k\ge3$ and all words, with the definitions in Defs.lean.\par
+Let $y_t$ be the lifted height at the original time $t$, so $y_{t+1}-y_t$ is the odd displacement of Section 2 and $y_{t+n}-y_t$ does not depend on $t$. Let $\varepsilon_t=|y_{t+1}-y_t|-1$. By Section 2 the excesses $\varepsilon_t$ of one period sum to $z\le k$, so at most $k/2$ of them are positive. Times are taken large enough that all earlier times used exist.\par
+\smallskip\textbf{Cost and direction}\par
+Call a time $t$ high if $y_t$ exceeds the heights at the 256 preceding times, low if it is below all of them, and stale otherwise. Let $c_t$ be $\varepsilon_{t-1}$, plus one if $t$ is stale. The direction $\sigma_t$ is $1$ or $-1$ according to whether the last time up to $t$ that is not stale is high or low.\par
+(a) \emph{The cost of a period is at most $130k$.} A stale time either repeats a height at an even shift up to 256, which happens at most $128k$ times, or its height is new since 256 steps and lies strictly between the two ends of an earlier step in that range. Heights of the second kind under one step are distinct, so there are at most $z$ of them. The excesses add another $z$.\par
+(b) \emph{For $u<v$ the difference $y_v-y_u$ differs from $\sum_{u<t\le v}\sigma_t$ by at most $2\sum_{u<t\le v}c_t$.} This holds for each step.\par
+(c) \emph{If $\sigma_v\ne\sigma_{v-1}$, the times $v-256,\ldots,v$ cost at least 128.} Let $v$ be low and let $t<v$ be the last high time, so all times between are stale. If $v-t>128$ this is clear. Otherwise the heights at times of the window that are not stale are distinct and lie in $[y_v,y_t]$. There are at most $1+(v-t)+\varepsilon$ of them, where $\varepsilon$ is the excess between $t$ and $v$. At least $256-128-\varepsilon$ times are stale.\par
+(d) \emph{Meetings.} Say that $u$ meets a height at shift $i$ if the height lies between $y_{u+i}$ and $y_{u+i+1}$, inclusively. For $m$ successive shifts $i$ with $0<i$ and $i+1<n$, at most $(3m+2)k/2$ times $u$ of a period meet a height among $y_u$, $y_u\pm s$. Indeed the height is attained at one end of the step, giving a coincidence at one of $m+1$ shifts, or the step has positive excess.\par
+\smallskip\textbf{The direction is reversed after about one circuit}\par
+Put $L=s+768$ and let $C_u$ be the cost of the times $u-256,\ldots,u+L$. Suppose $\sigma_u=\sigma_{u+L}=1$ and $C_u<256$. By (c) all changes of direction after $u$ lie within 256 steps of each other, and the last of them is at a high time. With (b) this gives $y_{u+L}-y_u\ge L-767>s$. Since $y_{u+s-256}<y_u+s$, the time $u$ meets the height $y_u+s$ at one of the 1024 shifts from $s-256$. The other direction is symmetric.\par
+Let $a_u$ count which of these two hold: $u$ meets $y_u\pm s$ in that range, and $C_u\ge256$. Then $|\sigma_u+\sigma_{u+L}|\le2a_u$. If $C_u<128$ then the direction is constant and the first holds. Hence $128a_u\le C_u-128+256\cdot[\mbox{the first holds}]$. Summing over a period with (a) and (d),\par
+\[128\sum a_u\le 130(s+1025)k-128ks+128\cdot3074k=(2s+526722)k.\]
+\smallskip\textbf{The walk returns after about two circuits}\par
+Put $E_u=2\sum_{0<i\le L}a_{u+i}+2\sum_{0<i\le2L}c_{u+i}$. By (b), $|y_{u+2L}-y_u|\le E_u$. Over a period,\par
+\[128\sum E_u\le 2L(2s+526722)k+512L\cdot130k=(s+768)(4s+1120004)k.\]
+Now let $0\le m\le s/8$, $g=m+256$, and suppose $E_u\le m$. If the times from $u+2L-g-256$ to $u+2L+g$ cost less than 128, the direction is constant from $u+2L-g$ to $u+2L+g$, and by (b) the time $u$ meets its own height at one of the $2g$ shifts from $2L-g$. Counting both cases with (a) and (d),\par
+\[128n\le128\,|\{u:E_u>m\}|+(644m+198402)k.\]
+Sum over $0\le m<M=\lfloor s/8\rfloor$. Since $\sum_m[E_u>m]\le E_u$, division by $k$ gives\par
+\[128Ms\le(s+768)(4s+1120004)+322M^2+198080M.\]
+For $s\ge262144$ the left side is about $16s^2$ and the right side is less than $13.5s^2$, a contradiction.\par
+\section*{9. Limits}
+The constant is large and no sharp threshold is claimed. The result covers part of Conjecture 4.1. Infinitely many pairs with small fixed odd $s$ and growing $k$ fall outside both tests. We do not address Conjecture 4.2 on existence, or circular frequency spacing, partial correlation or aperiodic shifts. The Lean files prove Theorem 1, the bound $e\le d-1$ and the statement that the peak is exactly $k$. They do not cover the argument of Sections 3 to 7, the comparison with earlier work, or the search results of the accompanying programs. Neither proof relies on those programs.\par
+\smallskip\textbf{References}\par
+{\small [1] J. Zhang and H. Cao. Bounds and Constructions for Optimal Wide-Gap Frequency Hopping Sequences. arXiv:2611.11747v1, 2026. Theorem 1.2, Lemmas 2.1 and 2.3, Conjectures 4.1 and 4.2.\par}
+{\small [2] C. Li, C. Li, X. Zeng and D. Li. Constructions of Optimal Frequency-Hopping Sequences with Controlled Minimum Gaps. arXiv:2506.00945v1, 2025. Proposition 1 and Theorem 1.\par}
+\end{document}
